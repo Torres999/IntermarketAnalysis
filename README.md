@@ -42,6 +42,7 @@ Scrapling 源码已 vendored 在 `vendor/scrapling/`，通过 `requirements.txt`
 | 现货指数 | `sse_composite`, `sse50`, `csi300`, … | 东方财富日 K（替代 Investing sbcharts 误曲线） |
 | 股指期货 | `future_ih` / `future_if` / `future_ic` / `future_im` | 新浪主连 IH0/IF0/IC0/IM0，约 5 年日 K |
 | 大宗 | `comm_au`, `comm_cu`, `comm_sc`, `comm_rb`, `nh_commodity` | 新浪主连 + 本地等权综合指数 |
+| 杠杆 | `margin_avg_guarantee_ratio` | [中证数据](https://www.csdata.cn/cmsmc/cgfb/rzrqsj/rzrqscmrsjtj/index.html)《融资融券市场每日数据统计》每日 xlsx（2025-02 起官网披露；历史见「日度历史数据统计」） |
 
 选型与稳定性说明见 [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)。
 
@@ -49,29 +50,47 @@ Scrapling 源码已 vendored 在 `vendor/scrapling/`，通过 `requirements.txt`
 
 ## 环境要求
 
-- Python 3.10+
-- Windows 上推荐 PowerShell；`setup.ps1` / `start.ps1` 为 PowerShell 脚本
+- Python **3.10+**（macOS 请用 `python3.12` 等较新版本创建 venv；系统自带的 3.9 不满足要求）
+- **Windows**：推荐 PowerShell，`setup.ps1` / `start.ps1` 一键安装与启动
+- **macOS / Linux**：bash/zsh，按下方「手动安装」执行 `pip` + `patchright install chromium`
 - 图表使用项目内 vendored 的 Chart.js（`web/static/chart.umd.min.js`）
 
 ## 安装
 
 1. 克隆本仓库并进入项目目录  
-2. 在项目根目录执行：
+
+**Windows（推荐）** — 在项目根目录执行：
 
 ```powershell
 .\setup.ps1
 ```
 
-脚本会创建虚拟环境、安装依赖，并把 Patchright 浏览器下载到项目下的 `.browsers/`。  
+脚本会安装依赖，并把 Patchright Chromium 下载到 `.browsers/`。  
 若浏览器下载失败，可设置 `$env:INTERMARKET_REAL_CHROME = "1"` 改用本机 Chrome 再运行 `python main.py scrape`。
+
+**macOS / Linux（手动）** — 示例：
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -U pip && pip install -r requirements.txt
+export PLAYWRIGHT_BROWSERS_PATH="$(pwd)/.browsers"
+patchright install chromium
+export PYTHONPATH="$(pwd)"
+```
+
+Investing 等站点不稳定时，可 `export INTERMARKET_REAL_CHROME=1` 使用本机 Chrome。
 
 ## 使用
 
-**日常**：在项目根目录运行 `.\start.ps1` 或双击 `start.bat`（增量抓取 + 启动看板）。
+**日常**
 
-其他常用命令（均在项目根目录、已激活 venv 或直接用 `python`）：
+- Windows：`.\start.ps1` 或双击 `start.bat`（增量抓取 + 看板）
+- macOS / Linux：`source .venv/bin/activate` 后执行 `python main.py start`（建议先 `export PLAYWRIGHT_BROWSERS_PATH` 与 `PYTHONPATH`，同上）
 
-```powershell
+其他常用命令（均在项目根目录、已激活 venv）：
+
+```bash
 python main.py scrape          # 仅增量抓取
 python main.py backfill-charts # 清空并重抓图表类序列
 python main.py analyze         # 刷新多资产分析摘要
@@ -102,3 +121,7 @@ main.py               # CLI 入口
 ## 仓库
 
 <https://github.com/Torres999/IntermarketAnalysis>
+
+## 授权
+
+本项目以 [MIT License](LICENSE) 发布。

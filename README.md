@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/Torres999/IntermarketAnalysis">
-    <img src="docs/images/dashboard.png" alt="A 股跨市场看板：双图对比、快捷预设与归一化折线" width="920" />
+    <img src="docs/images/dashboard.png" alt="A 股跨市场看板：股债汇商品四腿、两融平均担保比例与归一化折线" width="920" />
   </a>
 </p>
 <p align="center"><sub>上下两块面板默认同屏对比；快捷预设会同步指标，也可分别多选做差异分析。</sub></p>

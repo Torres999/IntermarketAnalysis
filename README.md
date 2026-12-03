@@ -1,35 +1,35 @@
-<center>
+<div align="center" style="text-align: center;">
 
-<h1>IntermarketAnalysis</h1>
+<h1 align="center">IntermarketAnalysis</h1>
 
-<p><strong>A 股跨市场本地看板</strong></p>
+<p align="center"><strong>A 股跨市场本地看板</strong></p>
 
-<p>股 · 债 · 汇 · 商品 · 两融平均担保比例<br>本机 SQLite · 浏览器图表</p>
+<p align="center">股 · 债 · 汇 · 商品 · 两融平均担保比例<br>本机 SQLite · 浏览器图表</p>
 
-<p>
+<p align="center">
   <a href="#安装">安装</a> · <a href="#使用">使用</a> · <a href="#数据源">数据源</a> ·
   <a href="docs/DATA_SOURCES.md">稳定性说明</a> · <a href="https://github.com/D4Vinci/Scrapling">Scrapling</a> ·
   <a href="https://github.com/Torres999/IntermarketAnalysis">GitHub</a>
 </p>
 
-<p>
+<p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea043?style=flat-square" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/平台-Windows%20%7C%20macOS%20%7C%20Linux-6e7781?style=flat-square" alt="Platform">
 </p>
 
-<p>
+<p align="center">
   <a href="https://github.com/Torres999/IntermarketAnalysis">
     <img src="docs/images/dashboard.png?v=c6df9f6" alt="A 股跨市场看板：股债汇商品四腿、两融平均担保比例与归一化折线" width="880">
   </a>
 </p>
 
-<p>
+<p align="center">
   <em>双面板同屏对比 · 快捷预设 · 归一化或原始点位（担保比例为 %）</em><br>
   本地看板 <a href="http://127.0.0.1:8765/">http://127.0.0.1:8765/</a> · 启动见 <a href="#使用">使用</a>
 </p>
 
-</center>
+</div>
 
 ## 关于
 

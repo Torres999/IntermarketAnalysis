@@ -1,10 +1,17 @@
 const palette = ["#4da3ff", "#ffb347", "#77dd77", "#ff6961", "#b19cd9", "#f472b6", "#34d399", "#a78bfa"];
 
+const MARGIN_GUARANTEE_ID = "margin_avg_guarantee_ratio";
+const MARGIN_THRESHOLD_LINES = [
+  { value: 240, label: "240%", color: "rgba(251, 191, 36, 0.85)" },
+  { value: 230, label: "230%", color: "rgba(248, 113, 113, 0.85)" },
+];
+
 let seriesCatalog = [];
 
 const GROUP_ORDER = [
   ["equity_spot", "现货指数"],
   ["equity_future", "股指期货"],
+  ["margin_leverage", "杠杆 · 两融"],
   ["commodity", "大宗商品主连"],
   ["commodity_index", "大宗综合"],
   ["bond_yield", "债券收益率"],
@@ -35,8 +42,13 @@ const PRESETS = {
   },
   four_leg: {
     panel: 1,
-    ids: ["csi300", "cn10y", "rmb_cfets", "nh_commodity"],
+    ids: ["csi1000", "cn10y_yield", "rmb_cfets", "nh_commodity"],
     normalize: true,
+  },
+  margin_guarantee: {
+    panel: 1,
+    ids: [MARGIN_GUARANTEE_ID],
+    normalize: false,
   },
 };
 
@@ -86,8 +98,42 @@ const syncCrosshairPlugin = {
   },
 };
 
+const marginThresholdPlugin = {
+  id: "marginThresholds",
+  afterDatasetsDraw(chart) {
+    const pluginOpts = chart.options.plugins?.marginThresholds;
+    if (!pluginOpts?.enabled) return;
+    const yScale = chart.scales?.y;
+    const area = chart.chartArea;
+    if (!yScale || !area || area.bottom <= area.top) return;
+    const ctx = chart.ctx;
+    for (const line of pluginOpts.lines || []) {
+      const y = yScale.getPixelForValue(line.value);
+      if (y < area.top || y > area.bottom) continue;
+      ctx.save();
+      ctx.strokeStyle = line.color;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(area.left, y);
+      ctx.lineTo(area.right, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = line.color;
+      ctx.font = "11px system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(line.label, area.right - 4, y - 4);
+      ctx.restore();
+    }
+  },
+};
+
 if (typeof Chart !== "undefined") {
-  Chart.register(syncCrosshairPlugin);
+  Chart.register(syncCrosshairPlugin, marginThresholdPlugin);
+}
+
+function isMarginGuaranteeRawChart(ids, normalize) {
+  return !normalize && ids.length === 1 && ids[0] === MARGIN_GUARANTEE_ID;
 }
 
 function canvasXFromClient(chart, clientX) {
@@ -317,7 +363,11 @@ async function loadChart(panel, seriesIds = null) {
   const payload = await resp.json();
   const data = payload.data || {};
   const total = countPoints(ids, data);
-  const normalize = useNormalizedScale();
+  let normalize = useNormalizedScale();
+  if (ids.length === 1 && ids[0] === MARGIN_GUARANTEE_ID) {
+    normalize = false;
+  }
+  const marginRaw = isMarginGuaranteeRawChart(ids, normalize);
   const { labels, datasets } = buildAlignedSeries(ids, data, normalize);
 
   showEmpty(panel, total === 0);
@@ -330,10 +380,21 @@ async function loadChart(panel, seriesIds = null) {
 
   const ctx = document.getElementById(panel.chartCanvasId);
   if (panel.chart) panel.chart.destroy();
+  const options = JSON.parse(JSON.stringify(chartOptions));
+  if (marginRaw) {
+    options.scales.y.ticks = {
+      ...(options.scales.y.ticks || {}),
+      callback: (value) => `${value}%`,
+    };
+    options.plugins.marginThresholds = {
+      enabled: true,
+      lines: MARGIN_THRESHOLD_LINES,
+    };
+  }
   panel.chart = new Chart(ctx, {
     type: "line",
     data: { labels, datasets },
-    options: chartOptions,
+    options,
   });
 
   attachChartSyncHandlers(panel);
@@ -343,7 +404,7 @@ async function loadChart(panel, seriesIds = null) {
     loadAnalysisSummary(from, to).catch(() => {});
   }
 
-  const mode = normalize ? "归一化" : "原始点位";
+  const mode = marginRaw ? "原始担保比例（%）" : normalize ? "归一化" : "原始点位";
   return `${mode} · ${total} 点 · ${from || "…"} 至 ${to || "…"}`;
 }
 

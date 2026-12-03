@@ -28,10 +28,12 @@ AssetClass = Literal[
     "fx_index",
     "commodity",
     "commodity_index",
+    "margin_leverage",
 ]
 ScraperKind = Literal[
     "investing_chart",
     "eastmoney_index",
+    "csdata_margin",
     "chinamoney",
     "chinamoney_yield",
     "cn10y",
@@ -289,6 +291,15 @@ SERIES: dict[str, SeriesSpec] = {
         compare_group="commodity",
         scraper="composite",
     ),
+    "margin_avg_guarantee_ratio": SeriesSpec(
+        series_id="margin_avg_guarantee_ratio",
+        name="市场平均担保比例",
+        source_url="https://www.csdata.cn/cmsmc/cgfb/rzrqsj/rzrqscmrsjtj/index.html",
+        unit="%",
+        asset_class="margin_leverage",
+        compare_group="margin",
+        scraper="csdata_margin",
+    ),
 }
 
 
@@ -318,6 +329,10 @@ def eastmoney_index_series() -> list[SeriesSpec]:
 
 def sina_futures_series() -> list[SeriesSpec]:
     return [s for s in enabled_series() if s.scraper == "sina_futures"]
+
+
+def csdata_margin_series() -> list[SeriesSpec]:
+    return [s for s in enabled_series() if s.scraper == "csdata_margin"]
 
 
 def chart_backfill_series_ids() -> list[str]:

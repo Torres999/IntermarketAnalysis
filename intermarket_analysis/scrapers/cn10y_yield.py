@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import time
 from calendar import monthrange
-from datetime import date
+from datetime import date, timedelta
 
 from scrapling.fetchers import Fetcher
 
@@ -111,15 +111,46 @@ def _fetch_month(start: date, end: date) -> list[tuple[date, float]]:
     return sorted(dedup.items(), key=lambda x: x[0])
 
 
+INVESTING_YIELD_PAIR_ID = "29227"
+INVESTING_YIELD_REFERER = (
+    "https://cn.investing.com/rates-bonds/china-10-year-bond-yield-historical-data"
+)
+
+
+def _fetch_investing_historical_http(start: date, end: date) -> list[tuple[date, float]]:
+    """Bulk daily yield via Investing JSON API (no browser; ~5Y in one request)."""
+    from intermarket_analysis.scrapers.investing_api import (
+        historical_api_url,
+        parse_investing_historical,
+    )
+
+    url = historical_api_url(INVESTING_YIELD_PAIR_ID, start, end)
+    resp = Fetcher.get(
+        url,
+        impersonate="chrome",
+        timeout=90,
+        headers={
+            "Referer": INVESTING_YIELD_REFERER,
+            "Origin": "https://cn.investing.com",
+            "domain-id": "cn",
+        },
+    )
+    raw = resp.body if getattr(resp, "body", None) else b""
+    if resp.status != 200 or not raw:
+        return []
+    payload = json.loads(raw.decode("utf-8", errors="replace"))
+    rows = parse_investing_historical(payload if isinstance(payload, dict) else {})
+    return [(obs, val) for obs, val in rows if start <= obs <= end and 0 < val < 15]
+
+
 def _fetch_investing_recent(start: date, end: date) -> list[tuple[date, float]]:
     from intermarket_analysis.scrapers.investing_api import fetch_investing_history
 
-    page = "https://cn.investing.com/rates-bonds/china-10-year-bond-yield-historical-data"
     return fetch_investing_history(
-        "29227",
+        INVESTING_YIELD_PAIR_ID,
         start,
         end,
-        chart_page=page,
+        chart_page=INVESTING_YIELD_REFERER,
         sbcharts_max_value=15.0,
         pd_max_value=15.0,
     )
@@ -127,13 +158,27 @@ def _fetch_investing_recent(start: date, end: date) -> list[tuple[date, float]]:
 
 def fetch_cn10y_yield(start: date, end: date) -> list[tuple[date, float]]:
     dedup: dict[date, float] = {}
-    for chunk_start, chunk_end in _month_chunks(start, end):
-        for obs, value in _fetch_month(chunk_start, chunk_end):
-            dedup[obs] = value
-        time.sleep(0.1)
-    for obs, value in _fetch_investing_recent(start, end):
-        if start <= obs <= end:
-            dedup[obs] = value
+    for obs, value in _fetch_investing_historical_http(start, end):
+        dedup[obs] = value
+    if len(dedup) < 50:
+        for chunk_start, chunk_end in _month_chunks(start, end):
+            for obs, value in _fetch_month(chunk_start, chunk_end):
+                dedup[obs] = value
+            time.sleep(0.1)
+        for obs, value in _fetch_investing_recent(start, end):
+            if start <= obs <= end:
+                dedup[obs] = value
+    else:
+        recent_start = end - timedelta(days=45)
+        if recent_start < start:
+            recent_start = start
+        for chunk_start, chunk_end in _month_chunks(recent_start, end):
+            for obs, value in _fetch_month(chunk_start, chunk_end):
+                if start <= obs <= end:
+                    dedup[obs] = value
+            time.sleep(0.05)
+    if not dedup:
+        raise RuntimeError("No cn10y_yield observations in range")
     return sorted(dedup.items(), key=lambda x: x[0])
 
 

@@ -26,6 +26,7 @@ def run_analysis(
     needed = set(BROAD_INDEX_IDS)
     needed.update(
         [
+            "csi1000",
             "cn10y_yield",
             "rmb_cfets",
             "nh_commodity",

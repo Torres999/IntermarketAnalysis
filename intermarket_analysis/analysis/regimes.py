@@ -14,7 +14,7 @@ from intermarket_analysis.analysis.normalize import (
 def assess_four_leg_sync(
     data: dict[str, list[dict[str, object]]],
     *,
-    equity_id: str = "csi300",
+    equity_id: str = "csi1000",
     bond_yield_id: str = "cn10y_yield",
     fx_id: str = "rmb_cfets",
     commodity_id: str = "nh_commodity",

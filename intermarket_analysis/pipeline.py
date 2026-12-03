@@ -15,6 +15,7 @@ from intermarket_analysis.scrapers.cn10y import fetch_cn10y_incremental
 from intermarket_analysis.scrapers.cn10y_yield import fetch_cn10y_yield_incremental
 from intermarket_analysis.scrapers.commodity_composite import refresh_nh_commodity_proxy
 from intermarket_analysis.scrapers.eastmoney_index import fetch_eastmoney_index_incremental
+from intermarket_analysis.scrapers.csdata_margin import fetch_margin_avg_guarantee_ratio_incremental
 from intermarket_analysis.scrapers.investing_series import fetch_investing_series_incremental
 from intermarket_analysis.scrapers.rmb_index import fetch_rmb_indices_incremental
 from intermarket_analysis.scrapers.sina_futures import fetch_sina_series_incremental
@@ -119,6 +120,20 @@ def run_incremental_scrape(end: date | None = None) -> dict[str, int | str]:
         _log(f"  -> cn10y_yield ERROR: {exc}")
 
     _scrape_eastmoney_indices(end, summary)
+
+    _log("Margin avg guarantee ratio (CSDATA xlsx) …")
+    try:
+        points = fetch_margin_avg_guarantee_ratio_incremental(
+            get_last_obs_date("margin_avg_guarantee_ratio"), end
+        )
+        summary["margin_avg_guarantee_ratio"] = upsert_observations(
+            "margin_avg_guarantee_ratio", points
+        )
+        _log(f"  -> margin_avg_guarantee_ratio {summary['margin_avg_guarantee_ratio']} rows")
+    except Exception as exc:
+        record_error("margin_avg_guarantee_ratio", str(exc))
+        summary["margin_avg_guarantee_ratio_error"] = f"{exc}\n{traceback.format_exc(limit=2)}"
+        _log(f"  -> margin_avg_guarantee_ratio ERROR: {exc}")
 
     _scrape_investing_charts(end, summary)
 

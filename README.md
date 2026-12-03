@@ -37,7 +37,7 @@ Scrapling 源码已 vendored 在 `vendor/scrapling/`，通过 `requirements.txt`
 
 | 类别 | series_id | 说明 |
 | --- | --- | --- |
-| 债券 | `cn10y` / `cn10y_yield` | 10Y 国债价格 / 收益率（分析摘要以 yield 为主；图表四腿预设用价格） |
+| 债券 | `cn10y` / `cn10y_yield` | 10Y 国债价格 / 收益率（四腿预设与摘要均以 **yield** 为主；`cn10y` 价格需浏览器回填） |
 | 汇率 | `rmb_cfets` / `rmb_bis` / `rmb_sdr` | 中国货币网人民币汇率指数 |
 | 现货指数 | `sse_composite`, `sse50`, `csi300`, … | 东方财富日 K（替代 Investing sbcharts 误曲线） |
 | 股指期货 | `future_ih` / `future_if` / `future_ic` / `future_im` | 新浪主连 IH0/IF0/IC0/IM0，约 5 年日 K |

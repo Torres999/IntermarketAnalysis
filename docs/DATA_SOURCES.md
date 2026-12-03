@@ -9,6 +9,7 @@
 | **大宗综合** | `nh_commodity` | 本地合成 | ★★★★☆ | 金/铜/油/螺等权归一化指数，依赖上述四条 Sina 序列 |
 | **债** | `cn10y_yield` | 中国货币网 `ClsYldCurvHis`（10Y 国债到期收益率）+ Investing 历史页补近期 | ★★★★ | HTTP 按月分页；Investing 页 sbcharts 数据异常已弃用 |
 | **债** | `cn10y` | TradingView / 国债期货图表 | ★★★☆ | 价格口径，浏览器抓包 |
+| **杠杆** | `margin_avg_guarantee_ratio` | [中证数据](https://www.csdata.cn/cmsmc/cgfb/rzrqsj/rzrqscmrsjtj/index.html)《融资融券市场每日数据统计》xlsx | ★★★★ | 2025-02 起官网披露；字段「平均维持担保比例」（xlsx 为小数倍率，入库为 %）；T+1 |
 | **股** | 现货指数 | Investing.com 图表 5 年 | ★★★☆ | 反爬较重，建议 `INTERMARKET_REAL_CHROME=1` |
 | **股** | 股指期货 | Investing.com 图表 5 年 | ★★★☆ | 需用 `scripts/discover_pair_ids.py` 校验 pair_id |
 

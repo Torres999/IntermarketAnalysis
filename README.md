@@ -1,24 +1,41 @@
-# IntermarketAnalysis
+<center>
+
+<h1>IntermarketAnalysis</h1>
+
+<p><strong>A 股跨市场本地看板</strong></p>
+
+<p>股 · 债 · 汇 · 商品 · 两融平均担保比例<br>本机 SQLite · 浏览器图表</p>
+
+<p>
+  <a href="#安装">安装</a> · <a href="#使用">使用</a> · <a href="#数据源">数据源</a> ·
+  <a href="docs/DATA_SOURCES.md">稳定性说明</a> · <a href="https://github.com/D4Vinci/Scrapling">Scrapling</a> ·
+  <a href="https://github.com/Torres999/IntermarketAnalysis">GitHub</a>
+</p>
+
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea043?style=flat-square" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/平台-Windows%20%7C%20macOS%20%7C%20Linux-6e7781?style=flat-square" alt="Platform">
+</p>
+
+<p>
+  <a href="https://github.com/Torres999/IntermarketAnalysis">
+    <img src="docs/images/dashboard.png?v=c6df9f6" alt="A 股跨市场看板：股债汇商品四腿、两融平均担保比例与归一化折线" width="880">
+  </a>
+</p>
+
+<p>
+  <em>双面板同屏对比 · 快捷预设 · 归一化或原始点位（担保比例为 %）</em><br>
+  本地看板 <a href="http://127.0.0.1:8765/">http://127.0.0.1:8765/</a> · 启动见 <a href="#使用">使用</a>
+</p>
+
+</center>
 
 ## 关于
 
-**A 股跨市场本地看板**：自动抓取股、债、汇、商品等公开数据，存进本机 SQLite，用浏览器看双图对比和简单分析摘要。
-
 - **适合谁**：想自己盯 A 股与周边市场、又不想依赖付费终端或在线图表的人  
-- **你能得到**：增量更新的历史序列、归一化折线、快捷预设（宽基 / 期现 / 四腿等）、股债汇与指数 SMT 文字摘要  
+- **你能得到**：增量更新的历史序列、归一化折线、快捷预设（宽基 / 期现 / 四腿 / 两融担保比例等）、股债汇与指数 SMT 文字摘要  
 - **技术栈**：Python + [Scrapling](https://github.com/D4Vinci/Scrapling) 抓取，内置静态页 + Chart.js，无重型 Web 框架
-
-<p align="center">
-  <a href="https://github.com/Torres999/IntermarketAnalysis">
-    <img src="docs/images/dashboard.png?v=c6df9f6" alt="A 股跨市场看板：股债汇商品四腿、两融平均担保比例与归一化折线" width="920" />
-  </a>
-</p>
-<p align="center"><sub>上下两块面板默认同屏对比；快捷预设会同步指标，也可分别多选做差异分析。</sub></p>
-
-<p align="center">
-  <strong>最快上手</strong>：安装后双击 <code>start.bat</code>（或运行 <code>.\start.ps1</code>），浏览器打开
-  <a href="http://127.0.0.1:8765/">http://127.0.0.1:8765/</a>
-</p>
 
 ## 为何选择 Scrapling 而不是 Crawl4AI
 
@@ -117,10 +134,6 @@ web/                  # 静态页面与 Chart.js
 data/market.db        # 运行后生成（.gitignore）
 main.py               # CLI 入口
 ```
-
-## 仓库
-
-<https://github.com/Torres999/IntermarketAnalysis>
 
 ## 授权
 

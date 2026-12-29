@@ -148,7 +148,16 @@ def _tv_http_enabled() -> bool:
 
 
 def fetch_cn10y(start: date, end: date) -> list[tuple[date, float]]:
-    """CN 10Y bond **price**; default source is Investing T-bond futures (no TradingView)."""
+    """CN 10Y T-bond futures main-contract settlement from CFFEX, falling back to Investing."""
+    from intermarket_analysis.scrapers.sina_futures import fetch_futures_with_fallback
+
+    return fetch_futures_with_fallback(
+        "cn10y", "T", start, end, _fetch_cn10y_fallback, field="settle"
+    )
+
+
+def _fetch_cn10y_fallback(start: date, end: date) -> list[tuple[date, float]]:
+    """CN 10Y bond **price** from Investing T-bond futures (no TradingView by default)."""
     dedup: dict[date, float] = {}
     loaders = [_fetch_via_investing_futures_price]
     if _tv_http_enabled():

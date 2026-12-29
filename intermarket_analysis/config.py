@@ -80,8 +80,8 @@ SERIES: dict[str, SeriesSpec] = {
     # --- Bonds ---
     "cn10y": SeriesSpec(
         series_id="cn10y",
-        name="中国10年期国债价格 (期货/TV)",
-        source_url="https://cn.tradingview.com/symbols/TVC-CN10Y/",
+        name="中国10年期国债期货价格",
+        source_url="http://www.cffex.com.cn/cn/rtj.html",
         asset_class="bond_price",
         compare_group="bond",
         scraper="cn10y",
@@ -89,7 +89,7 @@ SERIES: dict[str, SeriesSpec] = {
     "cn10y_yield": SeriesSpec(
         series_id="cn10y_yield",
         name="中国10年期国债收益率",
-        source_url="https://www.chinamoney.com.cn/chinese/bkcurvclosedyhis/?bondType=CYCC000",
+        source_url="https://yield.chinabond.com.cn/cbweb-pbc-web/pbc/more?locale=cn_ZH",
         unit="%",
         asset_class="bond_yield",
         compare_group="bond",
@@ -127,7 +127,7 @@ SERIES: dict[str, SeriesSpec] = {
     "sse_composite": SeriesSpec(
         series_id="sse_composite",
         name="上证指数",
-        source_url="https://quote.eastmoney.com/zs000001.html",
+        source_url="https://www.sse.com.cn/market/sseindex/indexlist/basic/index.shtml?COMPANY_CODE=000001",
         unit="点",
         asset_class="equity_spot",
         compare_group="a_share_broad",
@@ -136,7 +136,7 @@ SERIES: dict[str, SeriesSpec] = {
     "sse50": SeriesSpec(
         series_id="sse50",
         name="上证50",
-        source_url="https://quote.eastmoney.com/zs000016.html",
+        source_url="https://www.sse.com.cn/market/sseindex/indexlist/basic/index.shtml?COMPANY_CODE=000016",
         unit="点",
         asset_class="equity_spot",
         compare_group="a_share_style",
@@ -145,7 +145,7 @@ SERIES: dict[str, SeriesSpec] = {
     "csi300": SeriesSpec(
         series_id="csi300",
         name="沪深300",
-        source_url="https://quote.eastmoney.com/zs000300.html",
+        source_url="https://www.csindex.com.cn/#/indices/family/detail?indexCode=000300",
         unit="点",
         asset_class="equity_spot",
         compare_group="a_share_broad",
@@ -154,7 +154,7 @@ SERIES: dict[str, SeriesSpec] = {
     "csi500": SeriesSpec(
         series_id="csi500",
         name="中证500",
-        source_url="https://quote.eastmoney.com/zs000905.html",
+        source_url="https://www.csindex.com.cn/#/indices/family/detail?indexCode=000905",
         unit="点",
         asset_class="equity_spot",
         compare_group="a_share_style",
@@ -163,7 +163,7 @@ SERIES: dict[str, SeriesSpec] = {
     "csi1000": SeriesSpec(
         series_id="csi1000",
         name="中证1000",
-        source_url="https://quote.eastmoney.com/zs000852.html",
+        source_url="https://www.csindex.com.cn/#/indices/family/detail?indexCode=000852",
         unit="点",
         asset_class="equity_spot",
         compare_group="a_share_style",
@@ -172,7 +172,7 @@ SERIES: dict[str, SeriesSpec] = {
     "szse_component": SeriesSpec(
         series_id="szse_component",
         name="深证成指",
-        source_url="https://quote.eastmoney.com/zs399001.html",
+        source_url="https://www.cnindex.com.cn/module/index-detail.html?act_menu=1&indexCode=399001",
         unit="点",
         asset_class="equity_spot",
         compare_group="a_share_broad",
@@ -181,7 +181,7 @@ SERIES: dict[str, SeriesSpec] = {
     "chinext": SeriesSpec(
         series_id="chinext",
         name="创业板指",
-        source_url="https://quote.eastmoney.com/zs399006.html",
+        source_url="https://www.cnindex.com.cn/module/index-detail.html?act_menu=1&indexCode=399006",
         unit="点",
         asset_class="equity_spot",
         compare_group="a_share_broad",
@@ -190,7 +190,7 @@ SERIES: dict[str, SeriesSpec] = {
     "star50": SeriesSpec(
         series_id="star50",
         name="科创50",
-        source_url="https://quote.eastmoney.com/zs000688.html",
+        source_url="https://www.sse.com.cn/market/sseindex/indexlist/basic/index.shtml?COMPANY_CODE=000688",
         unit="点",
         asset_class="equity_spot",
         compare_group="a_share_style",
@@ -200,7 +200,7 @@ SERIES: dict[str, SeriesSpec] = {
     "future_ih": SeriesSpec(
         series_id="future_ih",
         name="上证50股指期货",
-        source_url="https://finance.sina.com.cn/futures/quotes/IH0.shtml",
+        source_url="http://www.cffex.com.cn/cn/rtj.html",
         unit="点",
         asset_class="equity_future",
         compare_group="future_ih_pair",
@@ -211,7 +211,7 @@ SERIES: dict[str, SeriesSpec] = {
     "future_if": SeriesSpec(
         series_id="future_if",
         name="沪深300股指期货",
-        source_url="https://finance.sina.com.cn/futures/quotes/IF0.shtml",
+        source_url="http://www.cffex.com.cn/cn/rtj.html",
         unit="点",
         asset_class="equity_future",
         compare_group="future_if_pair",
@@ -222,7 +222,7 @@ SERIES: dict[str, SeriesSpec] = {
     "future_ic": SeriesSpec(
         series_id="future_ic",
         name="中证500股指期货",
-        source_url="https://finance.sina.com.cn/futures/quotes/IC0.shtml",
+        source_url="http://www.cffex.com.cn/cn/rtj.html",
         unit="点",
         asset_class="equity_future",
         compare_group="future_ic_pair",
@@ -233,7 +233,7 @@ SERIES: dict[str, SeriesSpec] = {
     "future_im": SeriesSpec(
         series_id="future_im",
         name="中证1000股指期货",
-        source_url="https://finance.sina.com.cn/futures/quotes/IM0.shtml",
+        source_url="http://www.cffex.com.cn/cn/rtj.html",
         unit="点",
         asset_class="equity_future",
         compare_group="future_im_pair",
@@ -245,7 +245,7 @@ SERIES: dict[str, SeriesSpec] = {
     "comm_au": SeriesSpec(
         series_id="comm_au",
         name="沪金主连",
-        source_url="https://finance.sina.com.cn/futures/quotes/AU0.shtml",
+        source_url="https://www.shfe.com.cn/reports/tradedata/dailyandweeklydata/",
         unit="元/克",
         asset_class="commodity",
         compare_group="commodity",
@@ -255,7 +255,7 @@ SERIES: dict[str, SeriesSpec] = {
     "comm_cu": SeriesSpec(
         series_id="comm_cu",
         name="沪铜主连",
-        source_url="https://finance.sina.com.cn/futures/quotes/CU0.shtml",
+        source_url="https://www.shfe.com.cn/reports/tradedata/dailyandweeklydata/",
         unit="元/吨",
         asset_class="commodity",
         compare_group="commodity",
@@ -265,7 +265,7 @@ SERIES: dict[str, SeriesSpec] = {
     "comm_sc": SeriesSpec(
         series_id="comm_sc",
         name="原油主连",
-        source_url="https://finance.sina.com.cn/futures/quotes/SC0.shtml",
+        source_url="https://www.ine.cn/reports/tradedata/dailyandweeklydata/",
         unit="元/桶",
         asset_class="commodity",
         compare_group="commodity",
@@ -275,7 +275,7 @@ SERIES: dict[str, SeriesSpec] = {
     "comm_rb": SeriesSpec(
         series_id="comm_rb",
         name="螺纹钢主连",
-        source_url="https://finance.sina.com.cn/futures/quotes/RB0.shtml",
+        source_url="https://www.shfe.com.cn/reports/tradedata/dailyandweeklydata/",
         unit="元/吨",
         asset_class="commodity",
         compare_group="commodity",
@@ -284,8 +284,8 @@ SERIES: dict[str, SeriesSpec] = {
     ),
     "nh_commodity": SeriesSpec(
         series_id="nh_commodity",
-        name="大宗综合指数（金/铜/油/螺等权）",
-        source_url="https://finance.sina.com.cn/futuremarket/",
+        name="中证商品期货综合指数",
+        source_url="https://www.csindex.com.cn/#/indices/family/detail?indexCode=H11061",
         unit="点",
         asset_class="commodity_index",
         compare_group="commodity",

@@ -52,13 +52,15 @@ Scrapling 源码已 vendored 在 `vendor/scrapling/`，通过 `requirements.txt`
 
 ## 数据源
 
+优先使用国内官方网站数据；官方数据不可用时回退到原有数据源。
+
 | 类别 | series_id | 说明 |
 | --- | --- | --- |
-| 债券 | `cn10y` / `cn10y_yield` | 10Y 国债价格 / 收益率（四腿预设与摘要均以 **yield** 为主；`cn10y` 价格需浏览器回填） |
+| 债券 | `cn10y` / `cn10y_yield` | 10Y 国债期货价格取中金所主力合约结算价（回退 Investing）；收益率取中债国债收益率曲线（回退中国货币网、Investing）。四腿预设与摘要均以 **yield** 为主 |
 | 汇率 | `rmb_cfets` / `rmb_bis` / `rmb_sdr` | 中国货币网人民币汇率指数 |
-| 现货指数 | `sse_composite`, `sse50`, `csi300`, … | 东方财富日 K（替代 Investing sbcharts 误曲线） |
-| 股指期货 | `future_ih` / `future_if` / `future_ic` / `future_im` | 新浪主连 IH0/IF0/IC0/IM0，约 5 年日 K |
-| 大宗 | `comm_au`, `comm_cu`, `comm_sc`, `comm_rb`, `nh_commodity` | 新浪主连 + 本地等权综合指数 |
+| 现货指数 | `sse_composite`, `sse50`, `csi300`, … | 上交所、中证指数、国证指数/深交所日收盘价；不可用时依次回退到东方财富、腾讯、新浪日 K |
+| 股指期货 | `future_ih` / `future_if` / `future_ic` / `future_im` | 中金所每日行情，按持仓量最大的合约拼接主力连续收盘价；回退新浪主连 |
+| 大宗 | `comm_au`, `comm_cu`, `comm_sc`, `comm_rb`, `nh_commodity` | 上期所/上期能源每日行情拼接主力连续收盘价（回退新浪主连）；`nh_commodity` 为中证商品期货综合指数（回退本地金/铜/油/螺等权指数） |
 | 杠杆 | `margin_avg_guarantee_ratio` | [中证数据](https://www.csdata.cn/cmsmc/cgfb/rzrqsj/rzrqscmrsjtj/index.html)《融资融券市场每日数据统计》每日 xlsx（2025-02 起官网披露；历史见「日度历史数据统计」） |
 
 选型与稳定性说明见 [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)。
@@ -103,7 +105,8 @@ Investing 等站点不稳定时，可 `export INTERMARKET_REAL_CHROME=1` 使用�
 **日常**
 
 - Windows：`.\start.ps1` 或双击 `start.bat`（增量抓取 + 看板）
-- macOS / Linux：`source .venv/bin/activate` 后执行 `python main.py start`（建议先 `export PLAYWRIGHT_BROWSERS_PATH` 与 `PYTHONPATH`，同上）
+- macOS：双击 `start.command`（与 Windows 的 `start.bat` 相同：增量抓取 + 看板）；或 `source .venv/bin/activate` 后执行 `python main.py start`（建议先 `export PLAYWRIGHT_BROWSERS_PATH` 与 `PYTHONPATH`，同上）
+- Linux：`source .venv/bin/activate` 后执行 `python main.py start`（环境变量同上）
 
 其他常用命令（均在项目根目录、已激活 venv）：
 

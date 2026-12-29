@@ -7,6 +7,8 @@ from datetime import date, datetime
 from scrapling.fetchers import Fetcher
 
 from intermarket_analysis.config import SeriesSpec, get_series
+from intermarket_analysis.scrapers.official import Loader, prefer_official
+from intermarket_analysis.scrapers.official_futures import fetch_official_futures
 from intermarket_analysis.scrapers.utils import compute_fetch_range
 
 SINA_KLINE = (
@@ -51,10 +53,49 @@ def fetch_sina_futures_kline(symbol: str, start: date, end: date) -> list[tuple[
     return sorted(out, key=lambda x: x[0])
 
 
+def fetch_futures_with_fallback(
+    label: str,
+    product: str,
+    start: date,
+    end: date,
+    fallback: Loader,
+    *,
+    field: str = "close",
+) -> list[tuple[date, float]]:
+    """Exchange main-contract series; days the exchange could not serve come from ``fallback``."""
+    missing: list[date] = []
+
+    def official(s: date, e: date) -> list[tuple[date, float]]:
+        rows, failed = fetch_official_futures(product, s, e, field=field)
+        if rows:
+            missing.extend(failed)
+        return rows
+
+    rows = prefer_official(label, official, fallback, start, end)
+    have = {obs for obs, _ in rows}
+    todo = {d for d in missing if d not in have}
+    if todo:
+        try:
+            extra = [(d, v) for d, v in fallback(min(todo), max(todo)) if d in todo]
+        except Exception:
+            extra = []
+        if extra:
+            print(f"  -> {label}: filled {len(extra)} missing days from fallback", flush=True)
+            rows = sorted(rows + extra)
+    return rows
+
+
 def fetch_sina_series(spec: SeriesSpec, start: date, end: date) -> list[tuple[date, float]]:
     if not spec.sina_symbol:
         raise ValueError(f"{spec.series_id} missing sina_symbol")
-    return fetch_sina_futures_kline(spec.sina_symbol, start, end)
+    symbol = spec.sina_symbol
+    return fetch_futures_with_fallback(
+        spec.series_id,
+        symbol.rstrip("0"),
+        start,
+        end,
+        lambda s, e: fetch_sina_futures_kline(symbol, s, e),
+    )
 
 
 def fetch_sina_series_incremental(

@@ -42,6 +42,10 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 last_error TEXT,
                 FOREIGN KEY (series_id) REFERENCES series_meta(series_id)
             );
+            CREATE TABLE IF NOT EXISTS series_revision (
+                series_id TEXT PRIMARY KEY,
+                revision TEXT NOT NULL
+            );
             CREATE INDEX IF NOT EXISTS idx_obs_series_date ON observations(series_id, obs_date);
             """
         )
@@ -135,15 +139,51 @@ def get_last_obs_date(series_id: str, db_path: Path = DB_PATH) -> date | None:
     return None
 
 
+def get_first_obs_date(series_id: str, db_path: Path = DB_PATH) -> date | None:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT MIN(obs_date) AS min_date FROM observations WHERE series_id = ?",
+            (series_id,),
+        ).fetchone()
+    return date.fromisoformat(row["min_date"]) if row and row["min_date"] else None
+
+
+def get_series_revision(series_id: str, db_path: Path = DB_PATH) -> str | None:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT revision FROM series_revision WHERE series_id = ?",
+            (series_id,),
+        ).fetchone()
+    return row["revision"] if row else None
+
+
+def set_series_revision(series_id: str, revision: str, db_path: Path = DB_PATH) -> None:
+    with connect(db_path) as conn:
+        conn.execute(
+            """
+            INSERT INTO series_revision (series_id, revision) VALUES (?, ?)
+            ON CONFLICT(series_id) DO UPDATE SET revision = excluded.revision
+            """,
+            (series_id, revision),
+        )
+
+
 def upsert_observations(
     series_id: str,
     points: Iterable[tuple[date, float]],
     db_path: Path = DB_PATH,
+    *,
+    replace_existing: bool = False,
 ) -> int:
     rows = [(series_id, d.isoformat(), float(v)) for d, v in points]
     if not rows:
         return 0
     with connect(db_path) as conn:
+        if replace_existing:
+            conn.execute(
+                "DELETE FROM observations WHERE series_id = ? AND obs_date <= ?",
+                (series_id, max(r[1] for r in rows)),
+            )
         conn.executemany(
             """
             INSERT INTO observations (series_id, obs_date, value)
